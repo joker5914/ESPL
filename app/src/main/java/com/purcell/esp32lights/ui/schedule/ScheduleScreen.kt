@@ -1,5 +1,8 @@
 package com.purcell.esp32lights.ui.schedule
 
+import com.purcell.esp32lights.ui.components.espSwitchColors
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextOverflow
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -205,19 +208,19 @@ private fun ScheduleRow(s: Schedule, title: String, needsLocation: Boolean, onTo
     val (big, small) = describeTrigger(s.trigger)
     Panel(Modifier.fillMaxWidth(), corner = 20.dp, padding = 14.dp, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.width(72.dp)) {
+            Column(Modifier.widthIn(min = 72.dp)) {
                 Text(big, style = MaterialTheme.typography.titleLarge, maxLines = 1)
                 if (small.isNotEmpty()) Text(small, style = MaterialTheme.typography.labelSmall, color = Esp.TextSecondary)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text("${describeFade(s.fadeMs)} · ${describeDays(s.days)}", style = MaterialTheme.typography.bodySmall, color = Esp.TextSecondary)
                 if (needsLocation) Text("Location needed for sunset times", style = MaterialTheme.typography.bodySmall, color = Esp.Warning)
             }
             Switch(
                 checked = s.enabled,
                 onCheckedChange = onToggle,
-                colors = SwitchDefaults.colors(checkedTrackColor = Esp.Accent, checkedThumbColor = Esp.Ground),
+                colors = espSwitchColors(),
                 modifier = Modifier.semantics { contentDescription = "$title enabled" },
             )
         }

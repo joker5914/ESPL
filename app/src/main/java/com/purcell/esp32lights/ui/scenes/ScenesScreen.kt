@@ -1,5 +1,6 @@
 package com.purcell.esp32lights.ui.scenes
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -130,7 +131,7 @@ private fun SceneCard(scene: Scene, playing: Boolean, nowMs: () -> Long, onClick
             GlowStrip(10, preview, nowMs, dotSize = 7.dp)
         }
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(scene.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text(scene.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text("${scene.effect.label} · ${speedWord(scene.speed)}", style = MaterialTheme.typography.bodySmall, color = Esp.TextSecondary)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -170,7 +171,7 @@ private fun EditSceneSheet(scene: Scene, onDismiss: () -> Unit, onRename: (Strin
 @Composable
 fun espFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Esp.Accent,
-    unfocusedBorderColor = Esp.BorderStrong,
+    unfocusedBorderColor = Esp.Control,
     focusedLabelColor = Esp.Accent,
     unfocusedLabelColor = Esp.TextSecondary,
     cursorColor = Esp.Accent,

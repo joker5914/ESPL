@@ -14,6 +14,8 @@ object Esp {
     val TextTertiary = Color(0xFFC9D2E3)
     val Accent = Color(0xFF5EE7FF)
     val Online = Color(0xFF3DFFA2)
+    /** Visible outline for interactive controls: text fields, slider tracks, off switches (≥ 3:1). */
+    val Control = Color(0xFF606B88)
     val Danger = Color(0xFFFF8A8A)
     val Warning = Color(0xFFFFD60A)
     /** Drawn instead of pure black so an "off" pixel still reads as a pixel. */
