@@ -14,4 +14,12 @@ captures/
 *.apk
 *.aab
 
-# NOTE: app/google-services.json is intentionally NOT ignored (private repo).
+# Signing keys never go in the repo
+*.jks
+*.keystore
+
+# Executor scratch
+.superpowers/
+
+# NOTE: app/google-services.json is committed on purpose; Firebase client config is
+# not secret — access is enforced by database.rules.json.
