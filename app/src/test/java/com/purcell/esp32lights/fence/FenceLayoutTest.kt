@@ -98,4 +98,29 @@ class FenceLayoutTest {
         assertEquals(listOf<Rgb?>(null, null), decodePaint(null, 2))
         assertEquals(emptyList<Rgb?>(), decodePaint("FF0000", 0))
     }
+
+    @Test
+    fun signalBarsFromRssi() {
+        assertEquals(4, signalBars(-50))
+        assertEquals(4, signalBars(-55))
+        assertEquals(3, signalBars(-60))
+        assertEquals(2, signalBars(-70))
+        assertEquals(1, signalBars(-80))
+        assertEquals(0, signalBars(0))
+    }
+
+    @Test
+    fun gapPixelsFromMetres() {
+        assertEquals(30, gapPixels(1.0, 30))
+        assertEquals(0, gapPixels(0.0, 30))
+        assertEquals(75, gapPixels(1.25, 60))
+        assertEquals(0, gapPixels(-2.0, 30))
+    }
+
+    @Test
+    fun powerCap() {
+        assertEquals(71, maxBrightnessPercent(limitMa = 3000, pixels = 70))
+        assertEquals(100, maxBrightnessPercent(limitMa = 5000, pixels = 70))
+        assertEquals(100, maxBrightnessPercent(limitMa = 500, pixels = 0))
+    }
 }

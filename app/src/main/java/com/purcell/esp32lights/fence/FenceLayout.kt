@@ -54,3 +54,26 @@ fun decodePaint(hex: String?, pixelCount: Int): List<Rgb?> = List(pixelCount.coe
     val from = i * 6
     if (hex == null || from + 6 > hex.length) null else parseHex(hex.substring(from, from + 6))
 }
+
+/** 0–4 bars. RSSI 0 means "no reading yet" and shows 0 bars. */
+fun signalBars(rssi: Int): Int = when {
+    rssi >= 0 -> 0
+    rssi >= -55 -> 4
+    rssi >= -65 -> 3
+    rssi >= -75 -> 2
+    else -> 1
+}
+
+/** Virtual pixels for a gap of [metres] on a strip with [ledsPerM] LEDs per metre. */
+fun gapPixels(metres: Double, ledsPerM: Int): Int =
+    Math.round(metres.coerceAtLeast(0.0) * ledsPerM.coerceAtLeast(0)).toInt()
+
+/** Worst-case draw per WS2812B pixel at full white. */
+const val MA_PER_PIXEL_FULL_WHITE = 60
+
+/** Brightness cap (%) the controller applies for full white to stay under [limitMa]. */
+fun maxBrightnessPercent(limitMa: Int, pixels: Int): Int {
+    val full = pixels * MA_PER_PIXEL_FULL_WHITE
+    if (full <= 0 || limitMa >= full) return 100
+    return Math.round(limitMa * 100.0 / full).toInt().coerceIn(0, 100)
+}
