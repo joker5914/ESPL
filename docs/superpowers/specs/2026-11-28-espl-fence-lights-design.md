@@ -187,7 +187,7 @@ The Firebase API key is public (committed `google-services.json` in a public rep
 
 Rules are committed as `database.rules.json` and deployed by the owner via the Firebase console or CLI.
 
-Known limitation (accepted for v1): *uninstalling* and reinstalling the app creates a new anonymous UID that is not the owner. Normal test builds update in place (see signing in §10), so this only happens on a deliberate uninstall. Recovery: the owner clears `/owner` in the Firebase console. A follow-up can add Google Sign-In.
+Update (2026-11-28): the app signs in with Google (Credential Manager → Firebase `GoogleAuthProvider`), so the owner UID is stable across reinstalls and phones. A pre-existing anonymous session is linked to Google, keeping its UID. Controllers still use anonymous auth, so both providers stay enabled. Recovery for a wrong account: switch account in-app, or clear `/owner` in the console.
 
 ## 10. Delivery & testing
 
@@ -219,5 +219,5 @@ Testing: unit tests for effect functions (shared expectations between Kotlin and
 - Schedules, sunset triggers, paint mode, power-supply limiting, demo mode.
 - Visual language and fonts.
 - Retiring the old per-pixel `/lights` data.
-- Anonymous auth + owner-UID rules rather than full sign-in for v1.
+- Google sign-in for the phone (owner UID survives reinstalls); anonymous auth for controllers; owner-UID rules.
 - Firmware OTA deferred to after v1.

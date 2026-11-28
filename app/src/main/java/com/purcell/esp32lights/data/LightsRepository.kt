@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface LightsRepository {
     val myUid: StateFlow<String?>
+    /** Who is signed in; ownership is tied to a Google account so it survives reinstalls. */
+    val account: StateFlow<Account>
     /** Most recent sign-in or listener error, cleared when /owner loads. Shown on a slow Connecting screen. */
     val lastError: StateFlow<String?>
     val ownership: Flow<OwnershipState>
@@ -25,6 +27,9 @@ interface LightsRepository {
     val location: Flow<Pair<Double, Double>?>
     fun paint(chipId: String): Flow<String?>
 
+    /** Signs in with a Google ID token, upgrading an anonymous session in place (same uid). */
+    suspend fun signInWithGoogle(idToken: String)
+    suspend fun signOut()
     suspend fun claimOwnership()
     suspend fun seedScenesIfNeeded()
     /** Writes /show with startedAt = server time. */

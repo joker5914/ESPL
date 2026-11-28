@@ -15,7 +15,7 @@ class ConnectingHintTest {
         val h = connectingHint(elapsedMs = 10_000, lastError = null)!!
         assertTrue(h.contains("internet"))
         assertTrue(h.contains("rules"))
-        assertTrue(h.contains("Anonymous"))
+        assertTrue(h.contains("Google"))
     }
 
     @Test

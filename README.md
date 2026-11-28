@@ -29,22 +29,35 @@ Do this **before opening the new build**:
 
 The new app no longer uses the old `/lights` data. You can delete it from the **Data** tab.
 
+## One-time setup: Google sign-in
+
+Ownership is tied to a Google account, so reinstalling the app or switching phones never locks you out.
+
+1. Firebase console → **Authentication → Sign-in method** → enable **Google** (pick a support email) → **Save**. Leave **Anonymous** enabled too: the light controllers use it.
+2. Firebase console → **Project settings → Your apps** → the Android app → **Add fingerprint**, and add the signing key's SHA-1:
+   `31:ED:9B:D9:AE:3C:FC:FB:21:2D:4A:C7:59:60:EF:A6:81:23:FA:AF`
+   (SHA-256, optional: `EB:18:4E:54:5E:50:FE:33:75:E2:D2:23:A0:5E:10:65:E7:7F:AE:B5:7A:E9:F3:F1:6A:65:8A:39:E1:DE:CA:18`)
+
+Without step 2, the account picker fails with "Developer console is not set up correctly".
+
 ## Ownership
 
-The first phone to open the app claims the lights: it writes its ID to `/owner`. Only that phone can then control them.
+The first Google account to sign in claims the lights: its ID is written to `/owner`. Only that account can then control them, from any phone.
 
-If the app is ever uninstalled and reinstalled, the phone gets a new ID. ESPL will then show **"This phone isn't the owner of these lights"**. To recover:
+A phone from before Google sign-in is asked to **link** its Google account once. Linking keeps the same ID, so it stays the owner.
+
+If ESPL shows **"This account doesn't own these lights"**, tap **Use a different Google account** and pick the owner account. To hand the lights to a new account instead:
 
 1. In the Firebase console, open **Realtime Database → Data**.
 2. Delete the `owner` value.
-3. Reopen ESPL. The phone becomes the owner again.
+3. Reopen ESPL. The signed-in account becomes the owner.
 
 ## M1 on-phone test checklist
 
 1. **Uninstall the old ESPL app**. You only do this once, because the new build is signed with the new permanent key.
 2. Publish the database rules (above).
 3. Install the new build from the App Distribution email or the App Tester app, then open it.
-   - You should see a short "Connecting" screen, then the Yard.
+   - You should see **Sign in to your lights**. Tap **Continue with Google**, then a short "Connecting" screen, then the Yard.
    - In the background, the app claims ownership and adds the 8 built-in scenes.
 4. **Yard empty state:** "No controllers yet" appears, with **Add demo controller** and **Set up a controller**.
 5. Tap **Add demo controller** three times.

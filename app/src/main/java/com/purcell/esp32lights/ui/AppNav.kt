@@ -1,5 +1,10 @@
 package com.purcell.esp32lights.ui
 
+import com.purcell.esp32lights.ui.owner.SignInScreen
+import com.purcell.esp32lights.data.shouldClaim
+import com.purcell.esp32lights.data.rootScreen
+import com.purcell.esp32lights.data.RootScreen
+import com.purcell.esp32lights.data.AccountKind
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -76,24 +81,28 @@ enum class Route(val path: String) {
 fun EsplRoot(repo: LightsRepository) {
     val ownership by repo.ownership.collectAsStateWithLifecycle(OwnershipState.LOADING)
     val myUid by repo.myUid.collectAsStateWithLifecycle()
+    val account by repo.account.collectAsStateWithLifecycle()
+    val screen = rootScreen(account.kind, ownership)
 
-    LaunchedEffect(ownership) {
-        when (ownership) {
+    LaunchedEffect(account.kind, ownership) {
+        when {
             // Keep trying: a failed claim (e.g. rules not published yet) must not leave the app stuck.
-            OwnershipState.CLAIMABLE -> while (true) {
+            shouldClaim(account.kind, ownership) -> while (true) {
                 if (runCatching { repo.claimOwnership() }.isSuccess) break
                 delay(5_000)
             }
-            OwnershipState.OWNER -> runCatching { repo.seedScenesIfNeeded() }
-            else -> Unit
+            screen == RootScreen.APP -> runCatching { repo.seedScenesIfNeeded() }
         }
     }
 
     Box(Modifier.fillMaxSize().background(Esp.Ground)) {
-        when (ownership) {
-            OwnershipState.LOADING, OwnershipState.CLAIMABLE -> Loading(repo)
-            OwnershipState.NOT_OWNER -> Box(Modifier.statusBarsPadding()) { NotOwnerScreen(myUid) }
-            OwnershipState.OWNER -> MainShell(repo)
+        when (screen) {
+            RootScreen.SIGN_IN -> Box(Modifier.statusBarsPadding()) {
+                SignInScreen(repo, upgrading = account.kind == AccountKind.ANONYMOUS)
+            }
+            RootScreen.LOADING -> Loading(repo)
+            RootScreen.NOT_OWNER -> Box(Modifier.statusBarsPadding()) { NotOwnerScreen(repo, myUid, account.email) }
+            RootScreen.APP -> MainShell(repo)
         }
     }
 }

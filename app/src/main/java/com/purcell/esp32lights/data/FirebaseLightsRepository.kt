@@ -1,5 +1,8 @@
 package com.purcell.esp32lights.data
 
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.FirebaseUser
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
@@ -51,23 +54,49 @@ class FirebaseLightsRepository(private val scope: CoroutineScope) : LightsReposi
     private val _myUid = MutableStateFlow(auth.currentUser?.uid)
     override val myUid: StateFlow<String?> = _myUid
 
+    private val _account = MutableStateFlow(accountOf(auth.currentUser))
+    override val account: StateFlow<Account> = _account
+
     private val _lastError = MutableStateFlow<String?>(null)
     override val lastError: StateFlow<String?> = _lastError
 
     init {
-        scope.launch {
-            var backoff = 2_000L
-            while (_myUid.value == null) {
-                try {
-                    _myUid.value = (auth.currentUser ?: auth.signInAnonymously().await().user)?.uid
-                } catch (e: Exception) {
-                    Log.w(TAG, "Anonymous sign-in failed, retrying", e)
-                    _lastError.value = "sign-in: ${e.message}"
-                    delay(backoff)
-                    backoff = (backoff * 2).coerceAtMost(60_000)
-                }
+        // Linking doesn't always fire this, so sign-in paths also call publish().
+        auth.addAuthStateListener { publish(it.currentUser) }
+    }
+
+    private fun publish(user: FirebaseUser?) {
+        _account.value = accountOf(user)
+        _myUid.value = user?.uid
+    }
+
+    private fun accountOf(user: FirebaseUser?): Account = when {
+        user == null -> Account.NONE
+        user.isAnonymous -> Account(AccountKind.ANONYMOUS, user.uid, null)
+        else -> Account(AccountKind.GOOGLE, user.uid, user.email ?: user.providerData.firstNotNullOfOrNull { it.email })
+    }
+
+    override suspend fun signInWithGoogle(idToken: String) {
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        val current = auth.currentUser
+        if (current != null && current.isAnonymous) {
+            try {
+                // Same uid afterwards, so an anonymous owner keeps ownership.
+                current.linkWithCredential(credential).await()
+                current.reload().await()
+            } catch (e: FirebaseAuthUserCollisionException) {
+                // This Google account already exists (e.g. after a reinstall): switch to it.
+                auth.signInWithCredential(e.updatedCredential ?: credential).await()
             }
+        } else {
+            auth.signInWithCredential(credential).await()
         }
+        publish(auth.currentUser)
+    }
+
+    override suspend fun signOut() {
+        auth.signOut()
+        publish(null)
     }
 
     /** Raw snapshot flow for [path]; null value when the node is missing. */
