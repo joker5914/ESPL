@@ -108,3 +108,14 @@ data class Device(
     val demo: Boolean = false,
     val status: DeviceStatus = DeviceStatus(),
 )
+
+/** The show this scene plays; startedAt is filled in by the repository with server time. */
+fun Scene.toShow(): ShowState = ShowState(
+    power = true,
+    brightness = brightness,
+    effect = effect,
+    palette = palette,
+    speed = speed,
+    direction = direction,
+    sceneId = id,
+)

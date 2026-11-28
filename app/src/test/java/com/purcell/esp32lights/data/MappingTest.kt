@@ -8,6 +8,7 @@ import com.purcell.esp32lights.model.Schedule
 import com.purcell.esp32lights.model.ScheduleAction
 import com.purcell.esp32lights.model.ShowState
 import com.purcell.esp32lights.model.Trigger
+import com.purcell.esp32lights.model.toShow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -98,5 +99,18 @@ class MappingTest {
     fun sceneRoundTrip() {
         val sc = com.purcell.esp32lights.model.Scene("s", "Mine", "custom", Effect.CHASE, listOf(Rgb(9, 9, 9)), 3, Direction.REVERSE, 100, false)
         assertEquals(sc, sceneFromMap("s", sceneToMap(sc)))
+    }
+
+    @Test
+    fun sceneToShowCarriesId() {
+        val c = BUILT_IN_SCENES.first()
+        val s = c.toShow()
+        assertEquals("campfire", s.sceneId)
+        assertEquals(c.effect, s.effect)
+        assertEquals(c.palette, s.palette)
+        assertEquals(c.speed, s.speed)
+        assertEquals(c.brightness, s.brightness)
+        assertEquals(c.direction, s.direction)
+        assertEquals(true, s.power)
     }
 }
