@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "1057474436226",
+    "firebase_url": "https://esp01-lights-default-rtdb.firebaseio.com",
+    "project_id": "esp01-lights",
+    "storage_bucket": "esp01-lights.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1057474436226:android:d0652695ef244a2d2ee89b",
+        "android_client_info": {
+          "package_name": "com.purcell.esp32lights"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1057474436226-ru73s3lfvtvuegd9p3jh9oicjdktokb3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB3kBfKjmKyEE3tGR27_QOJM-zI7SRfsWw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1057474436226-ru73s3lfvtvuegd9p3jh9oicjdktokb3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
