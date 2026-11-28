@@ -51,6 +51,9 @@ class FirebaseLightsRepository(private val scope: CoroutineScope) : LightsReposi
     private val _myUid = MutableStateFlow(auth.currentUser?.uid)
     override val myUid: StateFlow<String?> = _myUid
 
+    private val _lastError = MutableStateFlow<String?>(null)
+    override val lastError: StateFlow<String?> = _lastError
+
     init {
         scope.launch {
             var backoff = 2_000L
@@ -59,6 +62,7 @@ class FirebaseLightsRepository(private val scope: CoroutineScope) : LightsReposi
                     _myUid.value = (auth.currentUser ?: auth.signInAnonymously().await().user)?.uid
                 } catch (e: Exception) {
                     Log.w(TAG, "Anonymous sign-in failed, retrying", e)
+                    _lastError.value = "sign-in: ${e.message}"
                     delay(backoff)
                     backoff = (backoff * 2).coerceAtMost(60_000)
                 }
@@ -87,6 +91,7 @@ class FirebaseLightsRepository(private val scope: CoroutineScope) : LightsReposi
             .flatMapLatest { valueFlow(root.child(path)) }
             .retryWhen { cause, _ ->
                 Log.w(TAG, "Listener on /$path stopped: ${cause.message}; retrying")
+                _lastError.value = cause.message
                 delay(3_000)
                 true
             }
@@ -96,7 +101,7 @@ class FirebaseLightsRepository(private val scope: CoroutineScope) : LightsReposi
     @Suppress("UNCHECKED_CAST")
     private fun DataSnapshot.asMap(): Map<String, Any?>? = value as? Map<String, Any?>
 
-    private val ownerFlow: Flow<String?> = authed("owner") { it.value as? String }
+    private val ownerFlow: Flow<String?> = authed("owner") { _lastError.value = null; it.value as? String }
 
     override val ownership: Flow<OwnershipState> =
         combine(_myUid, ownerFlow) { me, owner -> ownershipState(owner, me, loaded = true) }
@@ -152,7 +157,12 @@ class FirebaseLightsRepository(private val scope: CoroutineScope) : LightsReposi
     private fun requireUid(): String = checkNotNull(_myUid.value) { "Not signed in yet" }
 
     override suspend fun claimOwnership() {
-        root.child("owner").setValue(requireUid()).await()
+        try {
+            root.child("owner").setValue(requireUid()).await()
+        } catch (e: Exception) {
+            _lastError.value = "claim: ${e.message}"
+            throw e
+        }
     }
 
     override suspend fun seedScenesIfNeeded() {

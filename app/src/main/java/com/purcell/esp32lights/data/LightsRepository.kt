@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface LightsRepository {
     val myUid: StateFlow<String?>
+    /** Most recent sign-in or listener error, cleared when /owner loads. Shown on a slow Connecting screen. */
+    val lastError: StateFlow<String?>
     val ownership: Flow<OwnershipState>
     /** /.info/connected */
     val connected: Flow<Boolean>

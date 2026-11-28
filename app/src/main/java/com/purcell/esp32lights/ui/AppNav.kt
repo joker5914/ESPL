@@ -21,6 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import com.purcell.esp32lights.data.connectingHint
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -73,18 +78,20 @@ fun EsplRoot(repo: LightsRepository) {
     val myUid by repo.myUid.collectAsStateWithLifecycle()
 
     LaunchedEffect(ownership) {
-        runCatching {
-            when (ownership) {
-                OwnershipState.CLAIMABLE -> repo.claimOwnership()
-                OwnershipState.OWNER -> repo.seedScenesIfNeeded()
-                else -> Unit
+        when (ownership) {
+            // Keep trying: a failed claim (e.g. rules not published yet) must not leave the app stuck.
+            OwnershipState.CLAIMABLE -> while (true) {
+                if (runCatching { repo.claimOwnership() }.isSuccess) break
+                delay(5_000)
             }
+            OwnershipState.OWNER -> runCatching { repo.seedScenesIfNeeded() }
+            else -> Unit
         }
     }
 
     Box(Modifier.fillMaxSize().background(Esp.Ground)) {
         when (ownership) {
-            OwnershipState.LOADING, OwnershipState.CLAIMABLE -> Loading()
+            OwnershipState.LOADING, OwnershipState.CLAIMABLE -> Loading(repo)
             OwnershipState.NOT_OWNER -> Box(Modifier.statusBarsPadding()) { NotOwnerScreen(myUid) }
             OwnershipState.OWNER -> MainShell(repo)
         }
@@ -92,7 +99,17 @@ fun EsplRoot(repo: LightsRepository) {
 }
 
 @Composable
-private fun Loading() {
+private fun Loading(repo: LightsRepository) {
+    val lastError by repo.lastError.collectAsStateWithLifecycle()
+    var elapsed by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) {
+        val start = System.currentTimeMillis()
+        while (true) {
+            delay(1_000)
+            elapsed = System.currentTimeMillis() - start
+        }
+    }
+    val hint = connectingHint(elapsed, lastError)
     val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
         0.25f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse), label = "a",
     )
@@ -107,6 +124,15 @@ private fun Loading() {
             }
         }
         Eyebrow("Connecting", Modifier.padding(top = 16.dp))
+        if (hint != null) {
+            Text(
+                hint,
+                Modifier.padding(horizontal = 32.dp, vertical = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium,
+                color = Esp.TextSecondary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
     }
 }
 

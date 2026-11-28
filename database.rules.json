@@ -2,7 +2,7 @@
   "rules": {
     "owner": {
       ".read": "auth != null",
-      ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || data.val() === auth.uid)",
+      ".write": "auth != null && (((!data.exists() || data.val() === '') && newData.val() === auth.uid) || data.val() === auth.uid)",
       ".validate": "newData.isString()"
     },
     "show": {
