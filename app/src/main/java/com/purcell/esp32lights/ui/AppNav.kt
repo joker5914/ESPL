@@ -48,6 +48,7 @@ import com.purcell.esp32lights.ui.scenes.ScenesScreen
 import com.purcell.esp32lights.ui.studio.StudioScreen
 import com.purcell.esp32lights.ui.fence.DeviceScreen
 import com.purcell.esp32lights.ui.fence.FenceScreen
+import com.purcell.esp32lights.ui.schedule.ScheduleScreen
 import com.purcell.esp32lights.ui.yard.YardScreen
 
 enum class Route(val path: String) {
@@ -161,16 +162,9 @@ private fun EsplNavHost(nav: NavHostController) {
         composable(Route.SCENES.path) { ScenesScreen(onOpenStudio = { nav.navigateTab(Route.STUDIO) }) }
         composable(Route.STUDIO.path) { StudioScreen() }
         composable(Route.FENCE.path) { FenceScreen(onOpenDevice = { nav.navigate(Route.device(it)) }) }
-        composable(Route.SCHEDULE.path) { ComingSoon("Schedule") }
+        composable(Route.SCHEDULE.path) { ScheduleScreen() }
         composable(Route.DEVICE.path, arguments = listOf(navArgument("chipId") { type = NavType.StringType })) { entry ->
             DeviceScreen(entry.arguments?.getString("chipId").orEmpty(), onBack = { nav.popBackStack() })
         }
-    }
-}
-
-@Composable
-private fun ComingSoon(name: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(name, style = MaterialTheme.typography.headlineMedium)
     }
 }
