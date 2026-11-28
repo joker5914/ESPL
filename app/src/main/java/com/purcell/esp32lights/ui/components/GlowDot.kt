@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -23,18 +21,9 @@ fun DrawScope.drawGlowDot(center: Offset, color: Rgb, radius: Float, halo: Boole
     }
     val c = color.toColor()
     if (halo) {
-        val haloR = radius * 2.5f
-        drawCircle(
-            Brush.radialGradient(
-                0f to c.copy(alpha = 0.55f),
-                0.45f to c.copy(alpha = 0.18f),
-                1f to Color.Transparent,
-                center = center,
-                radius = haloR,
-            ),
-            haloR,
-            center,
-        )
+        // Two translucent rings instead of a gradient: no allocation per dot per frame.
+        drawCircle(c, radius * 2.5f, center, alpha = 0.10f)
+        drawCircle(c, radius * 1.7f, center, alpha = 0.22f)
     }
     drawCircle(c, radius, center)
 }

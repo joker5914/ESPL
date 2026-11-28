@@ -60,7 +60,7 @@ fun ScenesScreen(onOpenStudio: () -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<Scene?>(null) }
-    val now by rememberServerNow(ui.serverOffsetMs)
+    val now = rememberServerNow(ui.serverOffsetMs)
     val shown = ui.scenes.filter { filter == null || it.tag == filter }
 
     LazyVerticalGrid(
@@ -88,7 +88,7 @@ fun ScenesScreen(onOpenStudio: () -> Unit) {
             SceneCard(
                 scene = scene,
                 playing = ui.show.sceneId == scene.id && ui.show.power,
-                nowMs = now,
+                nowMs = { now.value },
                 onClick = { vm.apply(scene) },
                 onLongClick = if (scene.builtIn) null else ({ editing = scene }),
             )
@@ -107,7 +107,7 @@ fun ScenesScreen(onOpenStudio: () -> Unit) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SceneCard(scene: Scene, playing: Boolean, nowMs: Long, onClick: () -> Unit, onLongClick: (() -> Unit)?) {
+private fun SceneCard(scene: Scene, playing: Boolean, nowMs: () -> Long, onClick: () -> Unit, onLongClick: (() -> Unit)?) {
     val shape = RoundedCornerShape(24.dp)
     // Preview runs on its own clock so every card animates.
     val preview = remember(scene) { scene.toShow().copy(brightness = 255) }

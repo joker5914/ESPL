@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,13 +42,14 @@ private const val MAX_DOTS_PER_SIDE = 22
 fun YardMap(
     layout: FenceLayout,
     show: ShowState,
-    nowMs: Long,
+    nowMs: () -> Long,
     paint: Map<String, List<Rgb?>>,
     modifier: Modifier = Modifier,
     centerContent: @Composable () -> Unit = {},
 ) {
     val measurer = rememberTextMeasurer()
     val gateStyle = MaterialTheme.typography.labelSmall.copy(color = Esp.TextSecondary)
+    val gateLabel = remember(gateStyle) { measurer.measure("GATE", gateStyle) }
     val sides = layout.bySide()
     val frontEmpty = sides["front"].isNullOrEmpty()
     val desc = buildString {
@@ -81,7 +83,8 @@ fun YardMap(
                 "front" to Triple(br + Offset(-c, 0f), bl + Offset(c, 0f), Offset(0f, -1f)),
             )
             val r = 3.6.dp.toPx()
-            val t = nowMs - show.startedAt
+            val t = nowMs() - show.startedAt
+            val label = gateLabel
             val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))
 
             for ((side, placedOnSide) in sides) {
@@ -103,7 +106,6 @@ fun YardMap(
                         // Erase the base line under the gap, then dash it.
                         drawLine(Esp.Panel, a, b, strokeWidth = 4.dp.toPx())
                         drawLine(Esp.BorderStrong, a, b, strokeWidth = 2.dp.toPx(), pathEffect = dash)
-                        val label = measurer.measure("GATE", gateStyle)
                         val mid = (a + b) / 2f + normal * 14.dp.toPx()
                         drawText(label, topLeft = mid - Offset(label.size.width / 2f, label.size.height / 2f))
                         cursor += d.gapBefore

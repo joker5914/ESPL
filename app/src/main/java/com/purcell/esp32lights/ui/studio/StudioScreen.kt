@@ -76,7 +76,8 @@ fun StudioScreen() {
     val vm = espViewModel { StudioViewModel(it) }
     val draft by vm.draft.collectAsStateWithLifecycle()
     val offset by vm.serverOffsetMs.collectAsStateWithLifecycle()
-    val now by rememberServerNow(offset)
+    val now = rememberServerNow(offset)
+    val clock = { now.value }
     var naming by remember { mutableStateOf(false) }
     var editingCustom by remember { mutableStateOf(false) }
     var sentAt by remember { mutableIntStateOf(0) }
@@ -98,7 +99,7 @@ fun StudioScreen() {
                 Eyebrow("Preview · whole fence", Modifier.weight(1f))
                 Eyebrow(directionReadout(draft.direction), color = Esp.Accent)
             }
-            GlowStrip(24, preview, now, dotSize = 8.dp)
+            GlowStrip(24, preview, clock, dotSize = 8.dp)
         }
 
         Eyebrow("Effect")
@@ -119,7 +120,7 @@ fun StudioScreen() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        GlowStrip(5, preview.copy(effect = e), now, dotSize = 5.dp)
+                        GlowStrip(5, preview.copy(effect = e), clock, dotSize = 5.dp)
                         Text(e.label, style = MaterialTheme.typography.bodySmall, color = if (on) Esp.Accent else Esp.TextTertiary)
                     }
                 }

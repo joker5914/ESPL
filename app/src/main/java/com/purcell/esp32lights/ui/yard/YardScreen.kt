@@ -137,13 +137,13 @@ private fun OnlinePill(online: Int, total: Int) {
 
 @Composable
 private fun LiveYard(ui: YardUi) {
-    val now by rememberServerNow(ui.serverOffsetMs)
+    val now = rememberServerNow(ui.serverOffsetMs)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth()) {
             Eyebrow("Live · top-down", Modifier.weight(1f))
             Eyebrow("${ui.layout.placed.sumOf { it.device.pixelCount }} px")
         }
-        YardMap(ui.layout, ui.show, now, ui.paint) {
+        YardMap(ui.layout, ui.show, { now.value }, ui.paint) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val name = when {
                     !ui.show.power -> "Lights off"
