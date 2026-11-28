@@ -1,0 +1,48 @@
+{
+  "rules": {
+    "owner": {
+      ".read": "auth != null",
+      ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || data.val() === auth.uid)",
+      ".validate": "newData.isString()"
+    },
+    "show": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || root.child('deviceUids').child(auth.uid).exists())",
+      ".write": "auth != null && (root.child('owner').val() === auth.uid || root.child('deviceUids').child(auth.uid).exists())"
+    },
+    "config": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || root.child('deviceUids').child(auth.uid).exists())",
+      ".write": "auth != null && root.child('owner').val() === auth.uid"
+    },
+    "scenes": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || root.child('deviceUids').child(auth.uid).exists())",
+      ".write": "auth != null && root.child('owner').val() === auth.uid"
+    },
+    "schedules": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || root.child('deviceUids').child(auth.uid).exists())",
+      ".write": "auth != null && root.child('owner').val() === auth.uid"
+    },
+    "paint": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || root.child('deviceUids').child(auth.uid).exists())",
+      ".write": "auth != null && root.child('owner').val() === auth.uid"
+    },
+    "devices": {
+      ".read": "auth != null && (root.child('owner').val() === auth.uid || root.child('deviceUids').child(auth.uid).exists())",
+      "$chipId": {
+        ".write": "auth != null && root.child('owner').val() === auth.uid",
+        "status": {
+          ".write": "auth != null && root.child('devices').child($chipId).child('uid').val() === auth.uid"
+        }
+      }
+    },
+    "deviceUids": {
+      ".read": "auth != null && root.child('owner').val() === auth.uid",
+      ".write": "auth != null && root.child('owner').val() === auth.uid"
+    },
+    "pending": {
+      ".read": "auth != null && root.child('owner').val() === auth.uid",
+      "$chipId": {
+        ".write": "auth != null && (root.child('owner').val() === auth.uid || (!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid))"
+      }
+    }
+  }
+}

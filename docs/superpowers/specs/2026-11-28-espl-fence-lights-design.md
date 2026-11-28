@@ -113,6 +113,7 @@ Board choice: ESP-01 (owner's original plan) vs NodeMCU/D1 mini. ESP-01 needs a 
   status                    : { online, lastSeen (server ts), rssi, ip, fw, uptimeS, freeHeap }
   commands                  : { identify: <ts>, restart: <ts> }   # board acts on changes newer than its boot
 /pending/{chipId}           : { uid, fw, seenAt }    # board registered but not yet claimed
+/deviceUids/{uid}           : true                   # index of claimed device auth UIDs, written by the owner when claiming; lets rules check "is a device" in O(1)
 ```
 
 The old `/lights/...` per-pixel tree is retired; the app no longer reads it.
@@ -182,7 +183,7 @@ The Firebase API key is public (committed `google-services.json` in a public rep
 - `/devices/{id}/status`: written only by that device's `uid`.
 - `/show`: also writable by device UIDs (needed for the schedule leader).
 - `/pending/{chipId}`: a device may create its own entry; the owner reads and deletes it.
-- Claiming = owner writes `/devices/{chipId}` with the pending `uid`, then deletes `/pending/{chipId}`.
+- Claiming = owner writes `/devices/{chipId}` with the pending `uid` and `/deviceUids/{uid} = true`, then deletes `/pending/{chipId}`. Rules check device access through `/deviceUids`.
 
 Rules are committed as `database.rules.json` and deployed by the owner via the Firebase console or CLI.
 
