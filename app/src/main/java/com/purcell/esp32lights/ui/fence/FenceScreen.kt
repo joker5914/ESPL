@@ -1,5 +1,7 @@
 package com.purcell.esp32lights.ui.fence
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,6 +57,7 @@ import com.purcell.esp32lights.ui.theme.isDark
 import com.purcell.esp32lights.ui.theme.toColor
 import com.purcell.esp32lights.ui.ticker
 
+private val BRUSH_NAMES = listOf("Cyan", "Pink", "Yellow", "Green", "Warm white")
 private val BRUSHES = listOf("#2EF2FF", "#FF2E88", "#FFD60A", "#3DFF6E", "#FFD8A8").map { parseHex(it)!! } + Rgb.BLACK
 
 @Composable
@@ -159,7 +162,7 @@ private fun DeviceRow(
         ) { LineIcon(Icons24.CHIP, if (selected) Esp.Accent else Esp.TextSecondary) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(d.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                Text(d.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (d.demo) Tag("Demo", Esp.TextSecondary)
             }
             Text("${d.chipId} · ${d.pixelCount} px", style = MaterialTheme.typography.labelSmall, color = Esp.TextSecondary)
@@ -184,13 +187,13 @@ private fun DeviceRow(
 private fun ReorderButton(glyph: String, desc: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(44.dp, 30.dp)
+            .size(44.dp)
             .clip(RoundedCornerShape(8.dp))
             .semantics { contentDescription = desc }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(glyph, color = if (enabled) Esp.TextSecondary else Esp.Border, style = MaterialTheme.typography.bodySmall)
+        Text(glyph, color = if (enabled) Esp.TextTertiary else Esp.TextSecondary.copy(alpha = 0.3f), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -205,11 +208,11 @@ private fun PaintPanel(
 ) {
     Panel(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Paint · ${device.name}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)
+            Text("Paint · ${device.name}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             EspButton("Fill all", onFill)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BRUSHES.forEach { c ->
+            BRUSHES.forEachIndexed { bi, c ->
                 val on = c == brush
                 val eraser = c == Rgb.BLACK
                 Box(
@@ -217,7 +220,7 @@ private fun PaintPanel(
                         .size(44.dp)
                         .clip(CircleShape)
                         .border(2.dp, if (on) Esp.Text else Color.Transparent, CircleShape)
-                        .semantics { contentDescription = if (eraser) "Eraser (off)" else "Brush ${c.toHex()}"; selected = on }
+                        .semantics { contentDescription = if (eraser) "Eraser (turns pixel off)" else "${BRUSH_NAMES[bi]} brush"; selected = on }
                         .clickable(role = Role.RadioButton) { onBrush(c) }
                         .padding(5.dp)
                         .clip(CircleShape)
@@ -243,7 +246,10 @@ private fun PaintPanel(
                             .clip(CircleShape)
                             .background(if (off) Esp.PixelOff else c!!.toColor())
                             .border(1.dp, Esp.BorderStrong, CircleShape)
-                            .semantics { contentDescription = "Pixel ${i + 1}" }
+                            .semantics {
+                                contentDescription = "Pixel ${i + 1}"
+                                stateDescription = if (off) "Off" else c!!.toHex()
+                            }
                             .clickable(role = Role.Button) { onPaint(i) },
                     )
                 }

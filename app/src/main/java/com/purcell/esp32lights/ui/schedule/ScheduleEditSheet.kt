@@ -1,5 +1,7 @@
 package com.purcell.esp32lights.ui.schedule
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -118,12 +120,12 @@ fun ScheduleEditSheet(
                     Box(
                         Modifier
                             .weight(1f)
-                            .size(44.dp)
+                            .aspectRatio(1f)
                             .clip(CircleShape)
                             .background(if (on) Esp.AccentSoft else Esp.Ground)
                             .border(1.dp, if (on) Esp.AccentBorder else Esp.Border, CircleShape)
-                            .semantics { contentDescription = name; selected = on }
-                            .clickable(role = Role.Checkbox) { days = if (on) days - i else days + i },
+                            .semantics { contentDescription = name }
+                            .toggleable(value = on, role = Role.Checkbox) { days = if (it) days + i else days - i },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(name.take(1), style = MaterialTheme.typography.bodyMedium, color = if (on) Esp.Accent else Esp.TextSecondary)
@@ -181,7 +183,7 @@ private fun AdjustButton(glyph: String, desc: String, onClick: () -> Unit) {
             .size(52.dp)
             .clip(shape)
             .background(Esp.Ground)
-            .border(1.dp, Esp.Border, shape)
+            .border(1.dp, Esp.Control, shape)
             .semantics { contentDescription = desc }
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

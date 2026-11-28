@@ -1,5 +1,9 @@
 package com.purcell.esp32lights.ui.yard
 
+import androidx.compose.ui.semantics.selected
+import com.purcell.esp32lights.ui.components.espSliderColors
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -199,11 +203,8 @@ private fun PowerAndBrightness(on: Boolean, brightness: Int, onPower: () -> Unit
                 .clip(RoundedCornerShape(24.dp))
                 .background(if (on) Esp.AccentSoft else Esp.Panel)
                 .border(1.dp, if (on) Esp.AccentBorder else Esp.Border, RoundedCornerShape(24.dp))
-                .semantics {
-                    contentDescription = "Lights power"
-                    stateDescription = if (on) "On" else "Off"
-                }
-                .clickable(role = Role.Switch, onClick = onPower),
+                .semantics { contentDescription = "Lights power" }
+                .toggleable(value = on, role = Role.Switch, onValueChange = { onPower() }),
             contentAlignment = Alignment.Center,
         ) {
             LineIcon(Icons24.POWER, if (on) Esp.Accent else Esp.TextSecondary, size = 28.dp, strokeWidth = 2.2f)
@@ -217,12 +218,8 @@ private fun PowerAndBrightness(on: Boolean, brightness: Int, onPower: () -> Unit
                 value = local,
                 onValueChange = { dragging = true; local = it },
                 onValueChangeFinished = { dragging = false; onBrightness((local * 255).roundToInt()) },
-                colors = SliderDefaults.colors(
-                    thumbColor = Esp.Accent,
-                    activeTrackColor = Esp.Accent,
-                    inactiveTrackColor = Esp.BorderStrong,
-                ),
-                modifier = Modifier.height(28.dp).semantics { contentDescription = "Brightness" },
+                colors = espSliderColors(),
+                modifier = Modifier.semantics { contentDescription = "Brightness" },
             )
         }
     }
@@ -236,6 +233,7 @@ private fun QuickScene(scene: Scene, selected: Boolean, onClick: () -> Unit, mod
             .clip(shape)
             .background(if (selected) Esp.Accent.copy(alpha = 0.10f) else Esp.Panel)
             .border(1.dp, if (selected) Esp.Accent.copy(alpha = 0.55f) else Esp.Border, shape)
+            .semantics { this.selected = selected }
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 14.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -244,7 +242,6 @@ private fun QuickScene(scene: Scene, selected: Boolean, onClick: () -> Unit, mod
         Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
             scene.palette.take(4).forEach { GlowDot(it, 7.dp) }
         }
-        Text(scene.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, textAlign = TextAlign.Center)
-        Spacer(Modifier.width(0.dp))
+        Text(scene.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }

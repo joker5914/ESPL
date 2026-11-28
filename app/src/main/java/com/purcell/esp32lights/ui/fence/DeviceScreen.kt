@@ -1,5 +1,9 @@
 package com.purcell.esp32lights.ui.fence
 
+import com.purcell.esp32lights.ui.components.espSliderColors
+import com.purcell.esp32lights.ui.components.espSwitchColors
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,7 +82,7 @@ fun DeviceScreen(chipId: String, onBack: () -> Unit) {
             IconSquare(Icons24.BACK, "Back to fence", onBack)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Eyebrow(if (d?.demo == true) "Demo controller" else "Controller")
-                Text(d?.name ?: "Controller", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+                Text(d?.name ?: "Controller", style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         when {
@@ -136,7 +140,7 @@ private fun DeviceBody(d: Device, now: Long, vm: DeviceViewModel, onBack: () -> 
             row.forEach { (k, v) ->
                 Panel(Modifier.weight(1f), corner = 18.dp, padding = 12.dp) {
                     Text(k, style = MaterialTheme.typography.bodySmall, color = Esp.TextSecondary)
-                    Text(v, style = MaterialTheme.typography.labelLarge.copy(letterSpacing = MaterialTheme.typography.bodySmall.letterSpacing), color = Esp.Text, maxLines = 1)
+                    Text(v, style = MaterialTheme.typography.labelLarge.copy(letterSpacing = MaterialTheme.typography.bodySmall.letterSpacing), color = Esp.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -208,7 +212,7 @@ private fun PlacementEditor(d: Device, onSave: (Device) -> Unit) {
             Switch(
                 checked = hasGap,
                 onCheckedChange = { hasGap = it; if (it && metres <= 0.0) metres = 1.0 },
-                colors = SwitchDefaults.colors(checkedTrackColor = Esp.Accent, checkedThumbColor = Esp.Ground),
+                colors = espSwitchColors(),
             )
         }
         if (hasGap) {
@@ -243,7 +247,7 @@ private fun PowerLimit(d: Device, onSave: (Device) -> Unit) {
             onValueChangeFinished = { onSave(d.copy(maxMilliamps = tenths.roundToInt() * 100)) },
             valueRange = 5f..60f,
             steps = 54,
-            colors = SliderDefaults.colors(thumbColor = Esp.Accent, activeTrackColor = Esp.Accent, inactiveTrackColor = Esp.BorderStrong),
+            colors = espSliderColors(),
             modifier = Modifier.semantics { contentDescription = "Power supply limit" },
         )
         Text(
@@ -263,7 +267,7 @@ private fun Stepper(value: Int, onChange: (Int) -> Unit, label: String, step: In
     val long = if (bigStep != null) step else 1
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         StepButton("−", "Decrease $label", { onChange(value - tap) }, { onChange(value - long) })
-        Text("$value", style = MaterialTheme.typography.labelLarge, color = Esp.Text, modifier = Modifier.width(44.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text("$value", style = MaterialTheme.typography.labelLarge, color = Esp.Text, modifier = Modifier.widthIn(min = 44.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         StepButton("+", "Increase $label", { onChange(value + tap) }, { onChange(value + long) })
     }
 }
@@ -272,7 +276,7 @@ private fun Stepper(value: Int, onChange: (Int) -> Unit, label: String, step: In
 private fun DecimalStepper(value: Double, step: Double, onChange: (Double) -> Unit, suffix: String, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         StepButton("−", "Decrease $label", { onChange(((value - step) * 10).roundToInt() / 10.0) }, null)
-        Text(String.format(Locale.US, "%.1f", value) + suffix, style = MaterialTheme.typography.labelLarge, color = Esp.Text, modifier = Modifier.width(64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(String.format(Locale.US, "%.1f", value) + suffix, style = MaterialTheme.typography.labelLarge, color = Esp.Text, modifier = Modifier.widthIn(min = 64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         StepButton("+", "Increase $label", { onChange(((value + step) * 10).roundToInt() / 10.0) }, null)
     }
 }
@@ -286,7 +290,7 @@ private fun StepButton(glyph: String, desc: String, onClick: () -> Unit, onLong:
             .size(44.dp)
             .clip(shape)
             .background(Esp.Ground)
-            .border(1.dp, Esp.Border, shape)
+            .border(1.dp, Esp.Control, shape)
             .semantics { contentDescription = desc }
             .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLong),
         contentAlignment = Alignment.Center,

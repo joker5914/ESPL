@@ -1,5 +1,7 @@
 package com.purcell.esp32lights.ui.components
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,6 +75,7 @@ fun Chip(
             .clip(shape)
             .background(if (selected) Esp.AccentSoft else Esp.Panel)
             .border(1.dp, if (selected) Esp.AccentBorder else Esp.Border, shape)
+            .semantics { this.selected = selected }
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,

@@ -1,5 +1,8 @@
 package com.purcell.esp32lights.ui.studio
 
+import com.purcell.esp32lights.model.toHex
+import com.purcell.esp32lights.ui.components.espSliderColors
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -65,11 +68,7 @@ fun directionReadout(d: Direction) = when (d) {
     Direction.REVERSE -> "RIGHT → LEFT"
 }
 
-private val sliderColors @Composable get() = SliderDefaults.colors(
-    thumbColor = Esp.Accent,
-    activeTrackColor = Esp.Accent,
-    inactiveTrackColor = Esp.BorderStrong,
-)
+private val sliderColors @Composable get() = espSliderColors()
 
 @Composable
 fun StudioScreen() {
@@ -223,7 +222,7 @@ private fun PaletteTile(name: String, colors: List<Rgb>, selected: Boolean, modi
                 colors.take(3).forEach { GlowDot(it, 6.dp) }
             }
         }
-        Text(name, style = MaterialTheme.typography.bodySmall, color = if (selected) Esp.Accent else Esp.TextTertiary, maxLines = 1)
+        Text(name, style = MaterialTheme.typography.bodySmall, color = if (selected) Esp.Accent else Esp.TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -280,6 +279,7 @@ private fun CustomPaletteSheet(initial: List<Rgb>, onDismiss: () -> Unit, onAppl
                             .size(44.dp)
                             .clip(CircleShape)
                             .border(2.dp, if (i == sel) Esp.Text else Color.Transparent, CircleShape)
+                            .semantics { contentDescription = "Colour ${i + 1}, ${c.toHex()}"; selected = i == sel }
                             .clickable(role = Role.RadioButton, onClickLabel = "Edit colour ${i + 1}") { sel = i }
                             .padding(6.dp)
                             .clip(CircleShape)
@@ -291,7 +291,8 @@ private fun CustomPaletteSheet(initial: List<Rgb>, onDismiss: () -> Unit, onAppl
                         Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .border(1.dp, Esp.BorderStrong, CircleShape)
+                            .border(1.dp, Esp.Control, CircleShape)
+                            .semantics { contentDescription = "Add colour" }
                             .clickable(role = Role.Button, onClickLabel = "Add colour") {
                                 colors = colors + current
                                 sel = colors.size - 1
@@ -302,7 +303,7 @@ private fun CustomPaletteSheet(initial: List<Rgb>, onDismiss: () -> Unit, onAppl
             }
             HsvSlider("Hue", hsv[0], 0f..360f) { setCurrent(hsvToRgb(it, hsv[1], hsv[2])) }
             HsvSlider("Saturation", hsv[1], 0f..1f) { setCurrent(hsvToRgb(hsv[0], it, hsv[2])) }
-            HsvSlider("Brightness", hsv[2], 0f..1f) { setCurrent(hsvToRgb(hsv[0], hsv[1], it)) }
+            HsvSlider("Colour brightness", hsv[2], 0f..1f) { setCurrent(hsvToRgb(hsv[0], hsv[1], it)) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 EspButton(
                     "Remove",
