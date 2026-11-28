@@ -45,6 +45,7 @@ import com.purcell.esp32lights.ui.components.GlowDot
 import com.purcell.esp32lights.ui.owner.NotOwnerScreen
 import com.purcell.esp32lights.ui.theme.Esp
 import com.purcell.esp32lights.ui.scenes.ScenesScreen
+import com.purcell.esp32lights.ui.studio.StudioScreen
 import com.purcell.esp32lights.ui.yard.YardScreen
 
 enum class Route(val path: String) {
@@ -156,7 +157,7 @@ private fun EsplNavHost(nav: NavHostController) {
             )
         }
         composable(Route.SCENES.path) { ScenesScreen(onOpenStudio = { nav.navigateTab(Route.STUDIO) }) }
-        composable(Route.STUDIO.path) { ComingSoon("Studio") }
+        composable(Route.STUDIO.path) { StudioScreen() }
         composable(Route.FENCE.path) { ComingSoon("Fence") }
         composable(Route.SCHEDULE.path) { ComingSoon("Schedule") }
         composable(Route.DEVICE.path, arguments = listOf(navArgument("chipId") { type = NavType.StringType })) {
